@@ -22,17 +22,25 @@ function showStory(story) {
  modal.querySelector(".dialog-close").addEventListener("click",()=>modal.close());
  modal.addEventListener("close",()=>{ if(window.Narrator) window.Narrator.detach(); modal.remove(); });
 }
+function showNotice(grid, text) {
+ const notice = document.createElement("p"); notice.className = "offline-notice"; notice.setAttribute("role", "status"); notice.textContent = text;
+ grid.before(notice);
+}
 document.addEventListener("DOMContentLoaded", async () => {
  const featured = document.getElementById("featured-stories");
  const all = document.getElementById("all-stories");
- if (API_BASE_STORIES) {
+ if (API_BASE_STORIES && (featured || all)) {
+  let notice = "The archive can't be reached right now. Check your connection and try again.";
   try {
    const response = await fetch(`${API_BASE_STORIES.replace(/\/$/, "")}/api/stories`);
    if (response.ok) {
+    // sw.js marks stories it served from this device
+    notice = response.headers.get("X-Saved-Copy") ? "The archive can't be reached right now. You're reading the stories saved on this device." : "";
     const result = await response.json();
     if (Array.isArray(result.stories)) stories = result.stories.map(s => ({...s, id: s.id || s.title, date: s.date ? new Date(s.date).toLocaleDateString() : ""}));
    }
   } catch { /* keep demo content for local preview; API setup is documented in README */ }
+  if (notice) showNotice(featured || all, notice);
  }
  if (featured) featured.innerHTML = stories.slice(0,3).map(card).join("");
  if (all) {
