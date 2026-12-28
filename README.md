@@ -64,6 +64,7 @@ Copy the deployed Worker URL, for example `https://hollow-archives-api.YOUR-SUBD
 
 - In `js/submit.js`, set `API_BASE` to the Worker URL.
 - In `js/stories.js`, set `API_BASE_STORIES` to the same Worker URL.
+- In `sw.js`, set `STORIES_URL` to the same Worker URL plus `/api/stories`, or stories won't be saved for offline reading.
 - Deploy the updated frontend to Cloudflare Pages or another static host.
 - Make sure `ALLOWED_ORIGIN` matches the actual public frontend URL exactly.
 
@@ -90,6 +91,17 @@ Paste the secret when prompted. The secret must never go in the frontend. Turnst
 - Remove the three demo stories from `DEMO_STORIES` in `js/stories.js` before launch, so demo content doesn't appear if the API is temporarily unavailable.
 - Review Cloudflare D1 data and Worker logs during testing.
 
+## Installable app (PWA)
+
+The site can be installed and works offline over HTTPS (or `localhost`).
+
+- `manifest.webmanifest`: app name, colours, icons and shortcuts
+- `sw.js`: saves the pages and the latest published stories for offline use
+- `js/pwa.js`: registers the service worker and shows the **Install App** button
+- `offline.html`: shown for a page that isn't saved on the device
+
+Pages, CSS and JS are fetched from the network first, so normal edits need no extra step. If you add a page, script or stylesheet, list it in `SHELL` in `sw.js`. If you replace a font or icon under the same filename, bump `VERSION` there. Submitting a story always needs a connection.
+
 ## API routes
 
 - `GET /api/health` — health check
@@ -108,4 +120,4 @@ Paste the secret when prompted. The secret must never go in the frontend. Turnst
 
 ## Local preview
 
-Open `index.html` in a browser or use a local static server. The API won't work until the Worker and D1 are deployed and configured. Demo stories are used when no API URL is configured.
+Use a local static server, such as `python3 -m http.server`; opening `index.html` directly works too, but without the app features. The API won't work until the Worker and D1 are deployed and configured. Demo stories are used when no API URL is configured.

@@ -42,6 +42,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (!navigator.onLine) {
+      message.className = "form-message error";
+      message.textContent = "You're offline, so your story has NOT been sent. Keep this page open and try again once you're connected.";
+      return;
+    }
+
     const data = new FormData(form);
     const payload = {
       title: data.get("title"),
